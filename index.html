@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoreMaster ERP | Gestão & Fluxo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'class' }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #4f46e5; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans selection:bg-indigo-500/30">
+
+    <nav class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 p-4 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-black text-indigo-500 tracking-tighter italic">STOREMASTER <span class="text-slate-500 font-thin text-xs tracking-normal">ADMIN TOTAL</span></h1>
+            <div class="flex items-center gap-4">
+                <div class="px-3 py-1 bg-indigo-500/10 border border-indigo-500/20 rounded-full text-[10px] font-black text-indigo-400 uppercase tracking-widest">
+                    Sistema Operacional Ativo
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto p-6 space-y-6">
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Saldo Atual em Caixa</p>
+                <h2 id="kpi-caixa" class="text-2xl font-black mt-1 text-emerald-400 font-mono">R$ 0,00</h2>
+            </div>
+            <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Lucro Acumulado</p>
+                <h2 id="kpi-lucro" class="text-2xl font-black mt-1 text-indigo-400 font-mono">R$ 0,00</h2>
+            </div>
+            <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Total de Vendas</p>
+                <h2 id="kpi-vendas" class="text-2xl font-black mt-1 text-slate-100 font-mono">0</h2>
+            </div>
+            <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Alertas Estoque</p>
+                <h2 id="kpi-alertas" class="text-2xl font-black mt-1 text-orange-500 font-mono">0</h2>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="space-y-6">
+                <section class="bg-slate-900 p-6 rounded-3xl border border-slate-800 shadow-2xl">
+                    <h3 class="text-xs font-black mb-6 text-emerald-500 uppercase flex items-center gap-2 tracking-widest">🛒 Registrar Venda</h3>
+                    <div class="space-y-4">
+                        <div class="relative">
+                            <label class="text-[10px] font-bold text-slate-500 uppercase mb-2 block">Item para Venda</label>
+                            <input type="text" id="venda-input" oninput="filtrar('venda')" placeholder="Buscar hardware..." class="w-full p-4 rounded-xl bg-slate-950 border border-slate-800 outline-none font-bold text-sm focus:ring-2 focus:ring-emerald-500 transition-all">
+                            <ul id="venda-lista" class="hidden absolute z-50 w-full mt-2 max-h-48 overflow-y-auto bg-slate-900 border border-slate-700 rounded-xl shadow-2xl custom-scrollbar"></ul>
+                            <input type="hidden" id="venda-id">
+                        </div>
+                        <input type="number" id="venda-qtd" value="1" min="1" class="w-full p-4 rounded-xl bg-slate-950 border border-slate-800 font-black text-center focus:ring-2 focus:ring-emerald-500 outline-none">
+                        <button onclick="processar('venda')" class="w-full bg-emerald-600 text-slate-950 p-4 rounded-xl font-black hover:bg-emerald-500 transition-all uppercase text-xs tracking-widest">Finalizar Transação</button>
+                    </div>
+                </section>
+
+                <section class="bg-slate-900 p-6 rounded-3xl border border-slate-800 shadow-2xl">
+                    <h3 class="text-xs font-black mb-6 text-indigo-500 uppercase flex items-center gap-2 tracking-widest">📦 Comprar Estoque</h3>
+                    <div class="space-y-4">
+                        <div class="relative">
+                            <label class="text-[10px] font-bold text-slate-500 uppercase mb-2 block">Item para Repor</label>
+                            <input type="text" id="compra-input" oninput="filtrar('compra')" placeholder="Selecionar produto..." class="w-full p-4 rounded-xl bg-slate-950 border border-slate-800 outline-none font-bold text-sm focus:ring-2 focus:ring-indigo-500 transition-all">
+                            <ul id="compra-lista" class="hidden absolute z-50 w-full mt-2 max-h-48 overflow-y-auto bg-slate-900 border border-slate-700 rounded-xl shadow-2xl custom-scrollbar"></ul>
+                            <input type="hidden" id="compra-id">
+                        </div>
+                        <input type="number" id="compra-qtd" value="10" min="1" class="w-full p-4 rounded-xl bg-slate-950 border border-slate-800 font-black text-center focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <button onclick="processar('compra')" class="w-full bg-indigo-600 text-white p-4 rounded-xl font-black hover:bg-indigo-500 transition-all uppercase text-xs tracking-widest">Executar Compra</button>
+                    </div>
+                </section>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-slate-900 rounded-3xl border border-slate-800 shadow-xl overflow-hidden">
+                    <div class="p-5 border-b border-slate-800 bg-slate-900/50">
+                        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest">Controle de Inventário</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="text-[10px] font-black text-slate-500 uppercase bg-slate-950/50">
+                                <tr>
+                                    <th class="p-4">Hardware</th>
+                                    <th class="p-4">Preço (Venda)</th>
+                                    <th class="p-4 text-center">Estoque</th>
+                                    <th class="p-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="estoque-body" class="text-sm font-bold divide-y divide-slate-800"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 p-6 rounded-3xl border border-slate-800 shadow-xl">
+                    <h3 class="text-xs font-black mb-4 text-slate-400 uppercase tracking-widest">Histórico de Fluxo de Caixa</h3>
+                    <div id="fluxo-container" class="space-y-2 max-h-64 overflow-y-auto custom-scrollbar pr-2">
+                        </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // BANCO DE DADOS LOCAL
+        const db = {
+            caixa: 15000.00,
+            lucro: 0,
+            vendasContador: 0,
+            movimentacoes: [],
+            produtos: [
+                { id: 1, nome: "Intel Core i9-14900K", cat: "CPU", preco: 3800.0, custo: 3100.0, estoque: 10, min: 2 },
+                { id: 2, nome: "AMD Ryzen 7 7800X3D", cat: "CPU", preco: 2600.0, custo: 1900.0, estoque: 10, min: 3 },
+                { id: 3, nome: "NVIDIA RTX 4090 24GB", cat: "GPU", preco: 14500.0, custo: 11500.0, estoque: 10, min: 1 },
+                { id: 4, nome: "NVIDIA RTX 4070 Super", cat: "GPU", preco: 4200.0, custo: 3400.0, estoque: 10, min: 2 },
+                { id: 5, nome: "Teclado Mecânico RGB G-Pro", cat: "Teclado", preco: 850.0, custo: 450.0, estoque: 10, min: 4 },
+                { id: 6, nome: "SSD NVMe 2TB Gen5", cat: "Storage", preco: 1400.0, custo: 950.0, estoque: 10, min: 3 }
+            ]
+        };
+
+        const render = () => {
+            // Atualiza KPIs
+            document.getElementById('kpi-caixa').innerText = `R$ ${db.caixa.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+            document.getElementById('kpi-lucro').innerText = `R$ ${db.lucro.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+            document.getElementById('kpi-vendas').innerText = db.vendasContador;
+            document.getElementById('kpi-alertas').innerText = db.produtos.filter(p => p.estoque <= p.min).length;
+
+            // Atualiza Tabela Estoque
+            document.getElementById('estoque-body').innerHTML = db.produtos.map(p => `
+                <tr class="hover:bg-slate-800/40 transition-colors">
+                    <td class="p-4 text-slate-300">${p.nome} <br><span class="text-[9px] text-slate-600 uppercase font-black">${p.cat}</span></td>
+                    <td class="p-4 text-emerald-500 font-mono italic">R$ ${p.preco.toLocaleString('pt-BR')}</td>
+                    <td class="p-4 text-center text-lg font-black">${p.estoque}</td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 rounded text-[9px] font-black uppercase ${p.estoque <= p.min ? 'bg-red-500/20 text-red-500 animate-pulse' : 'bg-emerald-500/20 text-emerald-500'}">
+                            ${p.estoque <= p.min ? 'Reposição' : 'OK'}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Atualiza Fluxo de Caixa
+            document.getElementById('fluxo-container').innerHTML = db.movimentacoes.length > 0 ? db.movimentacoes.map(m => `
+                <div class="flex justify-between items-center p-3 bg-slate-950 border border-slate-800 rounded-xl">
+                    <div class="flex gap-4 items-center">
+                        <div class="w-8 h-8 rounded-lg flex items-center justify-center font-black text-[10px] ${m.tipo === 'venda' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-red-500/10 text-red-500'}">
+                            ${m.tipo === 'venda' ? 'V' : 'C'}
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-200">${m.desc}</p>
+                            <p class="text-[9px] font-black text-slate-600 uppercase">${m.data}</p>
+                        </div>
+                    </div>
+                    <span class="font-mono font-black text-sm ${m.tipo === 'venda' ? 'text-emerald-500' : 'text-red-500'}">
+                        ${m.tipo === 'venda' ? '+' : '-'} R$ ${m.valor.toLocaleString('pt-BR')}
+                    </span>
+                </div>
+            `).join('') : '<p class="text-[10px] text-center text-slate-600 py-10 font-bold uppercase tracking-widest">Sem movimentações</p>';
+        };
+
+        const filtrar = (modulo) => {
+            const termo = document.getElementById(`${modulo}-input`).value.toLowerCase();
+            const lista = document.getElementById(`${modulo}-lista`);
+            if (!termo) return lista.classList.add('hidden');
+
+            const itens = db.produtos.filter(p => p.nome.toLowerCase().includes(termo));
+            lista.classList.remove('hidden');
+            lista.innerHTML = itens.map(p => `
+                <li onclick="selecionar('${modulo}', ${p.id}, '${p.nome}')" class="p-4 hover:bg-slate-800 cursor-pointer border-b border-slate-800 flex justify-between items-center">
+                    <span class="text-xs font-bold">${p.nome}</span>
+                    <span class="text-[9px] bg-slate-950 text-indigo-400 px-2 py-1 rounded font-black border border-indigo-500/20">STK: ${p.estoque}</span>
+                </li>
+            `).join('');
+        };
+
+        const selecionar = (modulo, id, nome) => {
+            document.getElementById(`${modulo}-id`).value = id;
+            document.getElementById(`${modulo}-input`).value = nome;
+            document.getElementById(`${modulo}-lista`).classList.add('hidden');
+        };
+
+        const processar = (tipo) => {
+            const id = document.getElementById(`${tipo}-id`).value;
+            const qtd = parseInt(document.getElementById(`${tipo}-qtd`).value);
+            if (!id) return alert("Selecione um produto primeiro!");
+
+            const p = db.produtos.find(item => item.id == id);
+            const agora = new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+
+            if (tipo === 'venda') {
+                if (p.estoque < qtd) return alert("Estoque insuficiente!");
+                const total = p.preco * qtd;
+                p.estoque -= qtd;
+                db.caixa += total;
+                db.lucro += (p.preco - p.custo) * qtd;
+                db.vendasContador += 1;
+                db.movimentacoes.unshift({tipo: 'venda', desc: `${qtd}x ${p.nome}`, valor: total, data: agora});
+            } else {
+                const total = p.custo * qtd;
+                if (db.caixa < total) return alert("Saldo em caixa insuficiente para compra!");
+                p.estoque += qtd;
+                db.caixa -= total;
+                db.movimentacoes.unshift({tipo: 'compra', desc: `Reposição: ${qtd}x ${p.nome}`, valor: total, data: agora});
+            }
+
+            document.getElementById(`${tipo}-input`).value = "";
+            document.getElementById(`${tipo}-id`).value = "";
+            render();
+        };
+
+        window.onclick = (e) => { if (!e.target.matches('input')) { document.querySelectorAll('ul').forEach(u => u.classList.add('hidden')); } };
+        window.onload = render;
+    </script>
+</body>
+</html>
